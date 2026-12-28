@@ -18,7 +18,7 @@
             <form class="d-flex gap-2 mb-3" action="{% url 'create_tag' %}" method="post">
                 {% csrf_token %}
                 <input type="text" class="form-control" id="tag_name" name="tag_name" placeholder="New tag" aria-label="New tag" maxlength="100" required>
-                <button type="submit" class="btn btn-outline-secondary text-nowrap">Add tag</button>
+                <button type="submit" class="btn btn-primary text-nowrap">Add tag</button>
             </form>
             <ul class="list-group list-group-flush border-top">
                 {% for tag in tags %}
@@ -39,7 +39,7 @@
             <form class="d-flex gap-2 mb-3" action="{% url 'create_relationship' %}" method="post">
                 {% csrf_token %}
                 <input type="text" class="form-control" id="relationship_name" name="relationship_name" placeholder="New relationship" aria-label="New relationship" maxlength="100" required>
-                <button type="submit" class="btn btn-outline-secondary text-nowrap">Add relationship</button>
+                <button type="submit" class="btn btn-primary text-nowrap">Add relationship</button>
             </form>
             <ul class="list-group list-group-flush border-top">
                 {% for relationship in relationships %}
