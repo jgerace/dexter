@@ -1,74 +1,33 @@
-{% extends "base.html" %}
+{% extends "registration/split.html" %}
 
-{% block content %}
-<div class="container">
-  <div class="row mb-3 text-center justify-content-center">
-    <div class="col-auto">
-      <h1>Meet Dexter!</h1>
-      {% load static %}
-      <img src="{% static 'dexter_logo.png' %}" width="256px" alt="Dexter">
-      <p>The assistant who helps you remember the people you meet</p>
-    </div>
-  </div>
-  {% if form.errors %}
-  <div class="row mb-3 justify-content-center">
-    <div class="col-auto">
-      <div class="alert alert-danger alert-dismissible" role="alert">
-          <div>Your username and password didn't match. Please try again.</div>
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-      </div>
-    </div>
-  </div>
-  {% endif %}
+{% block title %}Log in - Dexter{% endblock %}
 
-  {% if next %}
-  <div class="row mb-3 justify-content-center">
-    <div class="col-auto">
-      {% if user.is_authenticated %}
-        Your account doesn't have access to this page. To proceed,
-        please login with an account that has access.
-      {% else %}
-        Please login to get started.
-      {% endif %}
-      </div>
-  </div>
-  {% endif %}
+{% block form %}
+<h1 class="display-5 fw-bold">Meet Dexter</h1>
+<p class="fs-5 text-secondary mb-4">The assistant who helps you remember the people you meet.</p>
 
-  <div class="row mb-3 justify-content-center">
-      <div class="col-auto">
-        <form method="post" action="{% url 'login' %}">
-          {% csrf_token %}
-          <div class="row mb-3 justify-content-center">
-            <div class="col-auto">
-              <table class="table">
-                <tr>
-                  <td class="align-middle">{{ form.username.label_tag }}</td>
-                  <td class="align-middle">{{ form.username }}</td>
-                </tr>
-                <tr>
-                  <td class="align-middle">{{ form.password.label_tag }}</td>
-                  <td class="align-middle">{{ form.password }}</td>
-                </tr>
-              </table>
-              </div>
-            </div>
-          <div class="row mb-3 align-items-center justify-content-center">
-            <div class="col-auto">
-              <input type="submit" class="btn btn-primary" value="Login">
-            </div>
-            <div class="col-auto">
-              <input type="hidden" name="next" value="{{ next }}">
-          {# Assumes you set up the password_reset view in your URLconf #}
-          <a href="{% url 'password_reset' %}">Forgot password?</a>
-              </div>
-          </div>
-        </form>
-      </div>
-  </div>
-  <div class="row mb-3 justify-content-center">
-    <div class="col-auto">
-      <a href="{% url 'register' %}">Create a new user</a>
+{% if form.errors %}
+<div class="alert alert-danger" role="alert">Your username and password didn't match. Please try again.</div>
+{% elif next and user.is_authenticated %}
+<div class="alert alert-warning" role="alert">Your account doesn't have access to this page. To proceed, please log in with an account that has access.</div>
+{% endif %}
+
+<form method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="mb-3">
+        <label for="id_username" class="form-label fw-semibold">Username</label>
+        <input type="text" class="form-control form-control-lg" id="id_username" name="username" value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none" required autofocus>
     </div>
-  </div>
+    <div class="mb-4">
+        <label for="id_password" class="form-label fw-semibold">Password</label>
+        <input type="password" class="form-control form-control-lg" id="id_password" name="password" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg w-100">Log in</button>
+</form>
+
+<div class="d-flex flex-wrap justify-content-between gap-2 mt-4">
+    <a href="{% url 'password_reset' %}">Forgot password?</a>
+    <a href="{% url 'register' %}">Create an account</a>
 </div>
 {% endblock %}

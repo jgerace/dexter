@@ -17,6 +17,7 @@
   --dexter-orange: #b8480b;      /* the owl's feathers: buttons, links */
   --dexter-orange-dark: #8a3507; /* hover and pressed */
   --dexter-yellow: #ffe08a;      /* the owl's beak: tags, current page */
+  --dexter-yellow-strong: #ffcf5c; /* sign-in background */
   --dexter-yellow-light: #fff3cc;/* callouts */
 
   /* Bootstrap wants some colours a second time, as "r, g, b". Keep pairs in step. */
@@ -197,6 +198,19 @@ a.tag:hover { color: var(--dexter-navy); text-decoration: underline; }
     grid-template-areas: "header main" "contact main";
   }
   .person-header .avatar { --avatar-size: 10rem; }
+}
+
+/* Signed-out pages: a yellow band on phones, a full-height half on desktop */
+.auth-art { background: var(--dexter-yellow-strong); }
+.auth-owl { display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+.auth-owl img { height: 8rem; }
+.auth-form { width: 100%; max-width: 24rem; }
+.auth-form .form-text ul { margin: 0; padding-left: 1.125rem; }
+
+@media (min-width: 992px) {
+  /* Sticky keeps the owl in view when the form is taller than the window */
+  .auth-owl { position: sticky; top: 0; height: 100vh; }
+  .auth-owl img { width: min(22.5rem, 70%); height: auto; }
 }
 
 /* Image cropper: see js/image-crop.js */

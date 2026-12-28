@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="{% static 'css/dexter.css' %}">
 </head>
 <body{% if user.is_authenticated %} class="has-bottom-nav"{% endif %}>
+{% block page %}
 <header class="site-nav">
   <div class="container d-flex align-items-center gap-4 py-2">
     <a class="d-flex align-items-center gap-2 text-white text-decoration-none fs-5 fw-bold" href="{% url 'index' %}">
@@ -53,6 +54,7 @@
   {% include "utils/nav_links.html" %}
 </nav>
 {% endif %}
+{% endblock %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 {% block endscripts %}
 {% endblock %}
