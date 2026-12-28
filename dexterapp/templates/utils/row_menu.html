@@ -1,0 +1,10 @@
+{# "..." menu for one item. Pass: label, delete_target, and optionally edit_target, delete_text. #}
+<div class="dropdown">
+    <button type="button" class="btn btn-icon bi-three-dots" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Options for {{ label }}"></button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        {% if edit_target %}
+        <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#{{ edit_target }}">Edit</button></li>
+        {% endif %}
+        <li><button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#{{ delete_target }}">{{ delete_text|default:"Delete" }}</button></li>
+    </ul>
+</div>

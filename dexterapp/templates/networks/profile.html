@@ -40,7 +40,7 @@
                     <tr>
                         <td class="align-middle"><a href="{% url 'person_profile' person.id %}"><img src="{{ person.image.url }}" width="32px"/></a></td>
                         <td class="align-middle"><a href="{% url 'person_profile' person.id %}">{{ person.first_name}} {{ person.last_name }}</a></td>
-                        <td class="align-middle"><button type="button" class="btn bi-trash" data-bs-toggle="modal" data-bs-target="#deletePersonFromNetworkModal_{{ person.id }}"></button></td>
+                        <td class="align-middle"><button type="button" class="btn bi-trash" data-bs-toggle="modal" data-bs-target="#deletePersonFromNetworkModal_{{ network.id }}_{{ person.id }}"></button></td>
                     </tr>
                 {% endfor %}
                 </tbody>
@@ -62,19 +62,12 @@
             <div class="mb-3">
 
             </div>
-            <div class="row mb-3 align-items-end">
-                <div class="col-auto">
-                    <img src="{{ network.image.url }}" width="120px"/>
-                </div>
-                <div class="col-auto">
-                    {{ update_form.image}}
-                </div>
-            </div>
+            {% include "utils/image_crop_field.html" with field=update_form.image current_url=network.image.url shape="wide" %}
             <div class="mb-3">
                 {{ update_form.name }}
             </div>
         <div class="mb-3">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
             <button type="submit" class="btn btn-primary">Update</button>
         </div>
         </form>
@@ -104,7 +97,7 @@
             </div>
         </div>
         <div>
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
             <button type="submit" class="btn btn-primary">Add person</button>
         </div>
         </form>
@@ -117,4 +110,8 @@
 {% include "networks/utils/delete_person_from_network_confirmation_modal.html" with network=network person=person %}
 {% endfor %}
 
+{% endblock %}
+
+{% block endscripts %}
+{% include "utils/image_crop_scripts.html" %}
 {% endblock %}

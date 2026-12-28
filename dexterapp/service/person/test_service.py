@@ -56,6 +56,19 @@ class TestPersonService(TestCase):
         self.assertEqual(len(people), 1)
         self.assertEqual(people[0].id, self.person.id)
 
+    def test_birthdays_in_range_across_month_end(self):
+        def add(name, birthday):
+            return PersonService.create_person(user=self.user, first_name=name, last_name="X", birthday=birthday)
+        PersonService.get_people_for_user(user=self.user).update(birthday=None)
+        add("Past", "1990-12-20")
+        add("Before", "1990-12-30")
+        add("After", "1990-01-02")
+        add("Later", "1990-01-20")
+        people = PersonService.get_people_with_birthdays_in_range(user=self.user,
+                                                                  start_date=arrow.get("2026-12-28"),
+                                                                  end_date=arrow.get("2027-01-04"))
+        self.assertEqual({p.first_name for p in people}, {"Before", "After"})
+
     def test_create_person(self):
         birthday = arrow.utcnow().date()
         person = PersonService.create_person(user=self.user,

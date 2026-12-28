@@ -51,14 +51,7 @@
       <div class="modal-body">
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
-            <div class="row mb-3 align-items-end">
-                <div class="col-auto">
-                    <img src="{{ user.image.url }}" width="120px"/>
-                </div>
-                <div class="col-auto">
-                {{ profile_update_form.image}}
-                </div>
-            </div>
+            {% include "utils/image_crop_field.html" with field=profile_update_form.image current_url=user.image.url shape="circle" %}
             <div class="mb-3">
                 {{ profile_update_form.first_name }}
             </div>
@@ -72,7 +65,7 @@
                 {{ profile_update_form.email }}
             </div>
         <div class="mb-3">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
             <button type="submit" class="btn btn-primary">Update</button>
         </div>
         </form>
@@ -80,4 +73,8 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block endscripts %}
+{% include "utils/image_crop_scripts.html" %}
 {% endblock %}

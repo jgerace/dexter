@@ -62,6 +62,7 @@ class UpdatePersonForm(forms.ModelForm):
         model = Person
         fields = ["image", "first_name", "last_name", "birthday", "pronouns", "gender", "notes"]
         widgets = {
+            "image": forms.FileInput,
             "birthday": forms.widgets.DateInput(attrs={"class": "form-control",
                                                        "placeholder": "Birthday",
                                                        "type": "date"})
@@ -78,7 +79,7 @@ class UpdatePersonForm(forms.ModelForm):
                                                          "placeholder": "Enter pronouns"})
         self.fields.get("gender").widget.attrs.update({"class": "form-control",
                                                        "placeholder": "Enter gender"})
-        self.fields.get("notes").widget.attrs.update({"class": "form-control-plaintext",
+        self.fields.get("notes").widget.attrs.update({"class": "form-control",
                                                       "placeholder": "Enter notes"})
 
 
@@ -197,6 +198,7 @@ def update_phone_number_for_person(request, person_id, phone_number_id):
     try:
         PhoneNumberService.update_phone_number_for_person(user=request.user,
                                                           person_id=person_id,
+                                                          phone_number_id=phone_number_id,
                                                           label=label,
                                                           number=number)
     except DoesNotValidate as e:

@@ -47,6 +47,7 @@ class UpdateNetworkForm(forms.ModelForm):
     class Meta:
         model = Network
         fields = ["image", "name"]
+        widgets = {"image": forms.FileInput}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

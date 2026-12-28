@@ -1,0 +1,6 @@
+{% with page=request.resolver_match.url_name %}
+<a class="nav-link {% if page == 'index' %}active{% endif %}" {% if page == 'index' %}aria-current="page"{% endif %} href="{% url 'index' %}">Home</a>
+<a class="nav-link {% if page == 'people' or page == 'person_profile' %}active{% endif %}" {% if page == 'people' %}aria-current="page"{% endif %} href="{% url 'people' %}">People</a>
+<a class="nav-link {% if page == 'networks' or page == 'network_profile' %}active{% endif %}" {% if page == 'networks' %}aria-current="page"{% endif %} href="{% url 'networks' %}">Networks</a>
+<a class="nav-link {% if page == 'manage' %}active{% endif %}" {% if page == 'manage' %}aria-current="page"{% endif %} href="{% url 'manage' %}">Labels</a>
+{% endwith %}

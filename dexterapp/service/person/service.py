@@ -1,6 +1,8 @@
 import arrow
 from typing import List
 
+from django.db.models import Q
+
 from dexterapp.models import Person, User
 from dexterapp.service.exceptions import (
     DoesNotValidate,
@@ -31,11 +33,12 @@ def get_people_with_birthdays_in_range(user: User,
     :param end_date: YYYY-MM-DD format
     :return:
     """
-    result = Person.objects.filter(user=user,
-                                   birthday__month__gte=start_date.format("MM"),
-                                   birthday__month__lte=end_date.format("MM"),
-                                   birthday__day__lte=end_date.format("DD"))
-    return result
+    # Match each day in the range, so ranges that cross a month or year work
+    in_range = Q()
+    for day in arrow.Arrow.range("day", start_date, end_date):
+        in_range |= Q(birthday__month=day.month, birthday__day=day.day)
+
+    return Person.objects.filter(in_range, user=user)
 
 
 def create_person(user: User,

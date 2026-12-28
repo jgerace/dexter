@@ -12,7 +12,7 @@
             <select class="form-select" id="update_email_label_{{ email.id }}" name="update_email_label_{{ email.id }}" aria-label="E-mail address label" required>
                 <option disabled value="">Select a label</option>
                 {% for label in valid_email_labels %}
-                <option {% if email_label == label %}selected{% endif %} value="{{ label }}">{{ label }}</option>
+                <option {% if email.label == label %}selected{% endif %} value="{{ label }}">{{ label }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -20,7 +20,7 @@
             <input type="email" class="form-control" id="update_email_{{ email.id }}" name="update_email_{{ email.id }}" placeholder="Enter an e-mail address" value="{{ email.email }}" required>
         </div>
         <div class="mb-3">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
             <button type="submit" class="btn btn-primary">Update email</button>
         </div>
         </form>

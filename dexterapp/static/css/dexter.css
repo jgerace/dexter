@@ -1,0 +1,211 @@
+/*
+ * Dexter theme
+ *
+ * Bootstrap still does the work. This file, loaded after it, only:
+ *   1. sets Dexter's colours, font and corners by overriding Bootstrap's variables
+ *   2. adjusts a few Bootstrap components
+ *   3. adds the handful of classes Bootstrap has no equivalent for
+ *
+ * To change a colour everywhere, edit section 1. For spacing and layout, prefer
+ * Bootstrap utility classes in the templates (mb-3, d-flex, gap-2) over new CSS.
+ */
+
+/* ---------- 1. Theme ---------- */
+
+:root {
+  --dexter-navy: #14233d;        /* the owl's glasses: text, top bar */
+  --dexter-orange: #b8480b;      /* the owl's feathers: buttons, links */
+  --dexter-orange-dark: #8a3507; /* hover and pressed */
+  --dexter-yellow: #ffe08a;      /* the owl's beak: tags, current page */
+  --dexter-yellow-light: #fff3cc;/* callouts */
+
+  /* Bootstrap wants some colours a second time, as "r, g, b". Keep pairs in step. */
+  --bs-body-color: var(--dexter-navy);
+  --bs-body-color-rgb: 20, 35, 61;
+  --bs-secondary-color: #566174;
+  --bs-secondary-color-rgb: 86, 97, 116;
+  --bs-emphasis-color: var(--dexter-navy);
+  --bs-emphasis-color-rgb: 20, 35, 61;
+  --bs-primary: var(--dexter-orange);
+  --bs-primary-rgb: 184, 72, 11;
+  --bs-link-color: var(--dexter-orange);
+  --bs-link-color-rgb: 184, 72, 11;
+  --bs-link-hover-color: var(--dexter-orange-dark);
+  --bs-link-hover-color-rgb: 138, 53, 7;
+  --bs-border-color: #dfe3ea;
+  --bs-border-radius: 0.5rem;
+  --bs-border-radius-lg: 0.75rem;
+  --bs-font-sans-serif: "Figtree Variable", system-ui, sans-serif;
+  --bs-focus-ring-color: rgba(184, 72, 11, 0.3);
+}
+
+/* ---------- 2. Bootstrap components ---------- */
+
+h1, h2, h3, h4, .h1, .h2, .h3, .h4 { font-weight: 700; }
+h1, .h1 { font-size: 2.25rem; letter-spacing: -0.02em; }
+h2, .h2 { font-size: 1.25rem; }
+h3, .h3 { font-size: 1.125rem; }
+
+.btn {
+  --bs-btn-font-weight: 600;
+  --bs-btn-padding-x: 1.125rem;
+  --bs-btn-padding-y: 0.5625rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--dexter-orange);
+  --bs-btn-border-color: var(--dexter-orange);
+  --bs-btn-hover-bg: var(--dexter-orange-dark);
+  --bs-btn-hover-border-color: var(--dexter-orange-dark);
+  --bs-btn-active-bg: var(--dexter-orange-dark);
+  --bs-btn-active-border-color: var(--dexter-orange-dark);
+  --bs-btn-disabled-bg: var(--dexter-orange);
+  --bs-btn-disabled-border-color: var(--dexter-orange);
+  --bs-btn-focus-shadow-rgb: 184, 72, 11;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--dexter-navy);
+  --bs-btn-border-color: #b9c1ce;
+  --bs-btn-hover-color: var(--dexter-navy);
+  --bs-btn-hover-bg: #f1f3f7;
+  --bs-btn-hover-border-color: #8791a3;
+  --bs-btn-active-color: var(--dexter-navy);
+  --bs-btn-active-bg: #e4e8ef;
+  --bs-btn-active-border-color: #8791a3;
+}
+
+.dropdown-menu {
+  --bs-dropdown-link-active-bg: var(--dexter-navy);
+}
+
+.form-control, .form-select { border-color: #8791a3; }
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--dexter-orange);
+  box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
+}
+.form-check-input:checked {
+  background-color: var(--dexter-orange);
+  border-color: var(--dexter-orange);
+}
+
+.form-range::-webkit-slider-thumb { background: var(--dexter-orange); }
+.form-range::-moz-range-thumb { background: var(--dexter-orange); }
+
+@media (min-width: 1200px) {
+  .container { max-width: 1160px; }
+}
+
+/* ---------- 3. Dexter's own classes ---------- */
+
+/* Portraits: always a circle, whatever shape was uploaded. Default 64px. */
+.avatar {
+  --avatar-size: 4rem;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--bs-border-color);
+}
+/* The placeholder owl: show all of it */
+.avatar[src$="/default.png"] { object-fit: contain; padding: 12%; }
+.avatar-sm { --avatar-size: 2.5rem; }
+.avatar-xl { --avatar-size: 5.5rem; }
+
+/* Network pictures: always 4:3 */
+.network-thumb {
+  width: 6rem;
+  aspect-ratio: 4 / 3;
+  flex: none;
+  object-fit: cover;
+  border-radius: var(--bs-border-radius);
+}
+
+/* A highlighted box. Use one per page, for the thing that matters most. */
+.callout {
+  padding: 1.25rem 1.5rem;
+  background: var(--dexter-yellow-light);
+  border-radius: var(--bs-border-radius-lg);
+}
+
+.tag {
+  padding: 0.1875rem 0.625rem;
+  background: var(--dexter-yellow);
+  color: var(--dexter-navy);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+a.tag:hover { color: var(--dexter-navy); text-decoration: underline; }
+
+/* Icon-only buttons: use as "btn btn-icon bi-pencil" */
+.btn-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  flex: none;
+  line-height: 2.75rem;
+  color: var(--bs-secondary-color);
+}
+.btn-icon:hover, .btn-icon.show { background: #f1f3f7; color: var(--dexter-navy); }
+.callout .btn-icon:hover { background: var(--dexter-yellow); }
+
+/* Top bar, and the bottom bar that replaces its links on phones */
+.site-nav { background: var(--dexter-navy); }
+.site-nav .nav-link {
+  padding: 0.625rem 0;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+.site-nav .nav-link.active { box-shadow: inset 0 -3px 0 var(--dexter-yellow); }
+.site-nav .nav-link:hover { color: var(--dexter-yellow); }
+.site-nav.fixed-bottom .nav-link { padding: 1rem 0; font-size: 0.9375rem; }
+.site-nav.fixed-bottom .nav-link.active { box-shadow: inset 0 3px 0 var(--dexter-yellow); }
+.site-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.25rem;
+  border-radius: 50%;
+  background: var(--dexter-yellow);
+  object-fit: contain;
+}
+
+@media (max-width: 991.98px) {
+  .has-bottom-nav { padding-bottom: 5rem; }
+}
+
+/* Person page: one column on phones, contact details in a side column on desktop */
+.person-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "header" "main" "contact";
+  gap: 2rem 4rem;
+}
+.person-header { grid-area: header; }
+.person-main { grid-area: main; }
+.person-contact { grid-area: contact; }
+
+@media (min-width: 992px) {
+  .person-layout {
+    grid-template-columns: 17.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "header main" "contact main";
+  }
+  .person-header .avatar { --avatar-size: 10rem; }
+}
+
+/* Image cropper: see js/image-crop.js */
+.crop-stage { width: 100%; max-width: 20rem; aspect-ratio: 1; overflow: hidden; touch-action: none; }
+.crop-stage img { display: block; max-width: 100%; }
+.crop-wide .crop-stage { max-width: none; aspect-ratio: 16 / 9; }
+.crop-circle .cropper-view-box, .crop-circle .cropper-face { border-radius: 50%; }
+.crop-stage .cropper-view-box { outline: 2px solid #fff; outline-offset: -2px; }
+.crop-stage .cropper-face { opacity: 0; }
+.crop-preview { width: 4rem; height: 4rem; overflow: hidden; flex: none; }
+.crop-circle .crop-preview { border-radius: 50%; }
+.crop-wide .crop-preview { width: 7rem; height: 3.9375rem; border-radius: var(--bs-border-radius); }

@@ -57,6 +57,7 @@ class UpdateUserForm(forms.ModelForm):
     class Meta:
         model = get_user_model()
         fields = ["image", "first_name", "last_name", "username", "email"]
+        widgets = {"image": forms.FileInput}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
