@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 
 from dexterapp.models import Person
-from dexterapp.views.utils import get_url_with_query_params
+from dexterapp.views.utils import get_form_errors, get_url_with_query_params
 from dexterapp.views.base_view import BaseView
 from dexterapp.service.exceptions import (
     DoesNotValidate,
@@ -22,9 +22,18 @@ from dexterapp.service.tag import service as TagService
 class PeopleView(BaseView):
     def get(self, request):
         error_message = request.GET.get("error_message")
-        people = PersonService.get_people_for_user(user=request.user)
+        query = request.GET.get("q", "").strip()
+        networks = NetworkService.get_networks_for_user(user=request.user)
+        # Ignore a network that isn't one of the user's own
+        selected_network = next((n for n in networks if str(n.id) == request.GET.get("network")), None)
+        people = PersonService.search_people(user=request.user,
+                                             query=query,
+                                             network_id=selected_network.id if selected_network else None)
         context = {
             "people": people,
+            "networks": networks,
+            "selected_network": selected_network,
+            "query": query,
             "error_message": error_message
         }
         return render(request, "persons/index.html", context)
@@ -39,11 +48,9 @@ def create_person(request):
         person = PersonService.create_person(user=request.user,
                                              first_name=first_name,
                                              last_name=last_name)
-    except GeneratorExit as e:
-        context = {
-            "error_message": f"Could not create person {first_name} {last_name}: {e}"
-        }
-        return render(request, "networks/index.html", context)
+    except (DoesNotValidate, GenericError) as e:
+        return redirect(get_url_with_query_params("people",
+                                                  {"error_message": f"Could not create person {first_name} {last_name}: {e}"}))
 
     return redirect("person_profile", person.id)
 
@@ -122,6 +129,10 @@ class PersonProfileView(BaseView):
         if form.is_valid():
             form.save()
             return redirect("person_profile", person.id)
+
+        return redirect(get_url_with_query_params("person_profile",
+                                                  {"error_message": f"Could not save changes. {get_form_errors(form)}"},
+                                                  person.id))
 
 
 @login_required

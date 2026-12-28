@@ -1,0 +1,27 @@
+<div class="modal fade" id="addPersonModal" tabindex="-1" aria-labelledby="addPerson" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="addPerson">Add person</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{% url 'create_person' %}" method="post">
+        <div class="modal-body">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="first_name" class="form-label fw-semibold">First name</label>
+            <input type="text" class="form-control" id="first_name" name="first_name" maxlength="100" required>
+          </div>
+          <div>
+            <label for="last_name" class="form-label fw-semibold">Last name <span class="fw-normal text-secondary">(optional)</span></label>
+            <input type="text" class="form-control" id="last_name" name="last_name" maxlength="100">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add person</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

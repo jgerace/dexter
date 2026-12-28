@@ -1,5 +1,9 @@
 from typing import List
 
+from django.db import transaction
+from django.db.models import Count
+from django.db.models.functions import Lower
+
 from dexterapp.models import Person, PersonTag, Tag, User
 from dexterapp.service.exceptions import (
     DoesNotValidate,
@@ -8,7 +12,8 @@ from dexterapp.service.exceptions import (
 
 
 def get_tags_for_user(user: User) -> List[Tag]:
-    return Tag.objects.filter(user=user)
+    # person_count is how many people have the tag
+    return Tag.objects.filter(user=user).annotate(person_count=Count("persontag")).order_by(Lower("name"))
 
 
 def get_tags_in_list(user: User,
@@ -20,7 +25,7 @@ def get_tags_in_list(user: User,
 def get_people_with_tags(user: User,
                          tag_ids: List[str]) -> List[PersonTag]:
     return PersonTag.objects.filter(user=user,
-                                    tag_id__in=tag_ids)
+                                    tag_id__in=tag_ids).select_related("person")
 
 
 def create_tag(user: User, name: str) -> Tag:
@@ -59,7 +64,10 @@ def delete_tag(user: User, tag_id: str):
     try:
         tag = Tag.objects.get(id=tag_id,
                               user=user)
-        tag.delete()
+        # People's tags don't cascade in the database, so they would block the delete
+        with transaction.atomic():
+            PersonTag.objects.filter(tag=tag).delete()
+            tag.delete()
     except Tag.DoesNotExist:
         # TODO: Log
         pass

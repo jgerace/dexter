@@ -1,9 +1,18 @@
 import arrow
 from typing import List
 
+from django.db import transaction
 from django.db.models import Q
+from django.db.models.functions import Lower
 
-from dexterapp.models import Person, User
+from dexterapp.models import (
+    Connection,
+    EmailAddress,
+    Person,
+    PersonTag,
+    PhoneNumber,
+    User
+)
 from dexterapp.service.exceptions import (
     DoesNotValidate,
     GenericError
@@ -12,6 +21,23 @@ from dexterapp.service.exceptions import (
 
 def get_people_for_user(user: User):
     return Person.objects.filter(user=user)
+
+
+def search_people(user: User, query: str = "", network_id: str = None) -> List[Person]:
+    """
+    People sorted by name. Every word in the query must appear in the first or last name.
+    """
+    people = Person.objects.filter(user=user)
+    for word in query.split():
+        people = people.filter(Q(first_name__icontains=word) | Q(last_name__icontains=word))
+    if network_id:
+        people = people.filter(network__id=network_id)
+
+    return people.order_by(Lower("first_name"), Lower("last_name")).prefetch_related("network_set", "persontag_set__tag")
+
+
+def get_recently_added_people(user: User, limit: int = 4) -> List[Person]:
+    return Person.objects.filter(user=user).order_by("-created_at").prefetch_related("network_set")[:limit]
 
 
 def get_person(user: User, person_id: str) -> Person:
@@ -43,15 +69,13 @@ def get_people_with_birthdays_in_range(user: User,
 
 def create_person(user: User,
                   first_name: str,
-                  last_name: str,
+                  last_name: str = "",
                   birthday=None,
                   pronouns: str = "",
                   gender: str = "",
                   notes: str = "") -> Person:
     if not first_name:
         raise DoesNotValidate("First name must not be bank")
-    elif not last_name:
-        raise DoesNotValidate("Last name must not be bank")
 
     person = user.person_set.create(first_name=first_name,
                                     last_name=last_name,
@@ -99,7 +123,13 @@ def delete_person(user: User, person_id: str):
     try:
         person = Person.objects.get(id=person_id,
                                     user=user)
-        person.delete()
+        # These don't cascade in the database, so they would block the delete
+        with transaction.atomic():
+            Connection.objects.filter(Q(from_person=person) | Q(to_person=person)).delete()
+            PersonTag.objects.filter(person=person).delete()
+            EmailAddress.objects.filter(person=person).delete()
+            PhoneNumber.objects.filter(person=person).delete()
+            person.delete()
     except Person.DoesNotExist:
         # TODO: Log
         pass

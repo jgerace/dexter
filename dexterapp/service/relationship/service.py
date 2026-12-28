@@ -1,6 +1,9 @@
 from typing import List
 
-from dexterapp.models import Relationship, User
+from django.db.models import Q
+from django.db.models.functions import Lower
+
+from dexterapp.models import Connection, Relationship, User
 from dexterapp.service.exceptions import (
     DoesNotValidate,
     GenericError
@@ -8,7 +11,7 @@ from dexterapp.service.exceptions import (
 
 
 def get_relationships_for_user(user: User) -> List[Relationship]:
-    return Relationship.objects.filter(user=user)
+    return Relationship.objects.filter(user=user).order_by(Lower("name"))
 
 
 def create_relationship(user: User, name: str) -> Relationship:
@@ -43,7 +46,12 @@ def delete_relationship(user: User, relationship_id: str):
     try:
         relationship = Relationship.objects.get(id=relationship_id,
                                                 user=user)
-        relationship.delete()
     except Relationship.DoesNotExist:
         # TODO: Log
-        pass
+        return
+
+    # A connection can't exist without its relationships, so don't delete one that's in use
+    if Connection.objects.filter(Q(from_relationship=relationship) | Q(to_relationship=relationship)).exists():
+        raise DoesNotValidate("it is still used by at least one connection")
+
+    relationship.delete()

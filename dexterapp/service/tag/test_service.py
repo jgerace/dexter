@@ -1,5 +1,6 @@
 import arrow
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.test import TestCase
 
 from . import service as TagService
@@ -109,6 +110,18 @@ class TestTagService(TestCase):
 
         with self.assertRaises(Tag.DoesNotExist):
             self.tag1.refresh_from_db()
+
+    def test_delete_tag_in_use(self):
+        PersonTag.objects.create(user=self.user, person=self.person, tag=self.tag1)
+        self.assertEqual(TagService.get_tags_for_user(user=self.user).get(id=self.tag1.id).person_count, 1)
+
+        TagService.delete_tag(user=self.user,
+                              tag_id=self.tag1.id)
+
+        connection.check_constraints()
+        self.assertFalse(Tag.objects.filter(id=self.tag1.id).exists())
+        self.assertFalse(PersonTag.objects.filter(person=self.person).exists())
+        self.person.refresh_from_db()
 
     def test_set_tags_on_person(self):
         TagService.set_tags_on_person(user=self.user,

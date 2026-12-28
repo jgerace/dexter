@@ -1,14 +1,9 @@
-{% extends "base.html" %}
+{% extends "registration/split.html" %}
 
-{% block content %}
-<div class="container">
-    <div class="row mb-3 justify-content-center">
-        <div class="col-auto">
-          <div class="alert alert-success alert-dismissible" role="alert">
-            Logged out!
-          </div>
-          <a href="{% url 'login'%}">Click here to login again.</a>
-        </div>
-    </div>
-</div>
+{% block title %}Logged out - Dexter{% endblock %}
+
+{% block form %}
+<h1 class="mb-3">See you soon</h1>
+<p class="text-secondary mb-4">You're logged out.</p>
+<a class="btn btn-primary btn-lg w-100" href="{% url 'login' %}">Log in</a>
 {% endblock %}

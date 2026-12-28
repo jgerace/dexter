@@ -1,7 +1,7 @@
 <div class="d-flex align-items-center gap-3">
     <img src="{{ connection.1.image.url }}" class="avatar" alt="">
     <div class="flex-grow-1 text-break">
-        <a class="link-body-emphasis fw-semibold text-decoration-none" href="{% url 'person_profile' connection.1.id %}">{{ connection.1.first_name }}{% if connection.1.last_name %} {{ connection.1.last_name }}{% endif %}</a>
+        <a class="link-body-emphasis fw-semibold text-decoration-none" href="{% url 'person_profile' connection.1.id %}">{{ connection.1.full_name }}</a>
         <div class="text-secondary">{{ connection.2.name|capfirst }}</div>
     </div>
     {% if show_delete_button %}
@@ -26,7 +26,7 @@
           <div class="d-flex align-items-center gap-3">
             <img src="{{ connection.1.image.url }}" class="avatar" alt="">
             <div>
-              <div class="fw-semibold">{{ connection.1.first_name }}{% if connection.1.last_name %} {{ connection.1.last_name }}{% endif %}</div>
+              <div class="fw-semibold">{{ connection.1.full_name }}</div>
               <div class="text-secondary">{{ connection.2.name|capfirst }}</div>
             </div>
           </div>

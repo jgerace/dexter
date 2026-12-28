@@ -10,6 +10,7 @@ from django.views import View
 from dexterapp.service.network import service as NetworkService
 from dexterapp.service.person import service as PersonService
 from dexterapp.views.base_view import BaseView
+from dexterapp.views.utils import get_form_errors, get_url_with_query_params
 
 
 class HomePageView(BaseView):
@@ -20,8 +21,14 @@ class HomePageView(BaseView):
         people = PersonService.get_people_with_birthdays_in_range(user=request.user,
                                                                   start_date=today,
                                                                   end_date=end_date)
+        # Label each birthday with how soon it is, then show the soonest first
+        days_away = {(day.month, day.day): i
+                     for i, day in enumerate(arrow.Arrow.range("day", today, end_date))}
+        for person in people:
+            person.days_away = days_away[(person.birthday.month, person.birthday.day)]
         context = {
-            "birthdays": people,
+            "birthdays": sorted(people, key=lambda person: person.days_away),
+            "recent_people": PersonService.get_recently_added_people(user=request.user),
             "networks": NetworkService.get_networks_for_user(user=request.user)
         }
         return render(request, "home/index.html", context)
@@ -80,7 +87,8 @@ class UpdateUserForm(forms.ModelForm):
 class UserProfileView(BaseView):
     def get(self, request):
         context = {
-            "profile_update_form": UpdateUserForm(instance=request.user)
+            "profile_update_form": UpdateUserForm(instance=request.user),
+            "error_message": request.GET.get("error_message")
         }
         return render(request, "user/index.html", context)
 
@@ -90,6 +98,9 @@ class UserProfileView(BaseView):
             # TODO: Will this validate uniqueness for email/username in this operation?
             form.save()
             return redirect("profile")
+
+        return redirect(get_url_with_query_params("profile",
+                                                  {"error_message": f"Could not save changes. {get_form_errors(form)}"}))
 
 
 @login_required

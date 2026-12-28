@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 from dexterapp.models import Network
-from dexterapp.views.utils import get_url_with_query_params
+from dexterapp.views.utils import get_form_errors, get_url_with_query_params
 from dexterapp.views.base_view import BaseView
 from dexterapp.service.exceptions import (
     DoesNotValidate,
@@ -15,7 +15,11 @@ from dexterapp.service.person import service as PersonService
 
 class NetworksView(BaseView):
     def get(self, request):
-        return render(request, "networks/index.html")
+        context = {
+            "networks": NetworkService.get_networks_for_user(user=request.user),
+            "error_message": request.GET.get("error_message")
+        }
+        return render(request, "networks/index.html", context)
 
 
 @login_required
@@ -68,12 +72,15 @@ class NetworkProfileView(BaseView):
             return redirect(get_url_with_query_params("networks",
                                                       {"error_message": f"Could not retrieve network {network_id}"}))
 
-        people = PersonService.get_people_for_user(user=request.user)
+        members = PersonService.search_people(user=request.user, network_id=network.id)
+        other_people = PersonService.search_people(user=request.user).exclude(network=network)
 
         context = {
             "network": network,
-            "people": people,
-            "update_form": UpdateNetworkForm(instance=network)
+            "members": members,
+            "other_people": other_people,
+            "update_form": UpdateNetworkForm(instance=network),
+            "error_message": request.GET.get("error_message")
         }
         return render(request, "networks/profile.html", context)
 
@@ -84,6 +91,10 @@ class NetworkProfileView(BaseView):
         if form.is_valid():
             form.save()
             return redirect("network_profile", network.id)
+
+        return redirect(get_url_with_query_params("network_profile",
+                                                  {"error_message": f"Could not save changes. {get_form_errors(form)}"},
+                                                  network.id))
 
 
 @login_required

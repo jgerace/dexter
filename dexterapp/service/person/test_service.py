@@ -1,10 +1,18 @@
 import arrow
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.test import TestCase
 
 from . import service as PersonService
 from dexterapp.models import (
-    Person
+    Connection,
+    EmailAddress,
+    Network,
+    Person,
+    PersonTag,
+    PhoneNumber,
+    Relationship,
+    Tag
 )
 from dexterapp.service.exceptions import (
     DoesNotValidate,
@@ -97,16 +105,15 @@ class TestPersonService(TestCase):
                                         gender="QWER",
                                         notes="NOTES")
 
-    def test_create_person_invalid_last_name(self):
-        birthday = arrow.utcnow().date()
-        with self.assertRaises(DoesNotValidate):
-            PersonService.create_person(user=self.user,
-                                        first_name="New",
-                                        last_name="",
-                                        birthday=birthday,
-                                        pronouns="ASDF",
-                                        gender="QWER",
-                                        notes="NOTES")
+    def test_create_person_without_last_name(self):
+        person = PersonService.create_person(user=self.user,
+                                             first_name="New",
+                                             last_name="")
+        self.assertEqual(person.full_name, "New")
+
+    def test_full_name_when_last_name_cleared(self):
+        self.person.last_name = None
+        self.assertEqual(self.person.full_name, "Test")
 
     def test_update_person(self):
         birthday = arrow.utcnow().date()
@@ -159,3 +166,40 @@ class TestPersonService(TestCase):
 
         with self.assertRaises(Person.DoesNotExist):
             self.person.refresh_from_db()
+
+    def test_delete_person_with_related_records(self):
+        friend = Relationship.objects.create(user=self.user, name="friend")
+        for a, b in [(self.person, self.person2), (self.person2, self.person)]:
+            Connection.objects.create(user=self.user, from_person=a, to_person=b,
+                                      from_relationship=friend, to_relationship=friend)
+        tag = Tag.objects.create(user=self.user, name="tag")
+        for person in [self.person, self.person2]:
+            PersonTag.objects.create(user=self.user, person=person, tag=tag)
+            EmailAddress.objects.create(user=self.user, person=person, label="Home", email="a@example.com")
+            PhoneNumber.objects.create(user=self.user, person=person, label="Home", number="555-0100")
+
+        PersonService.delete_person(user=self.user,
+                                    person_id=self.person.id)
+
+        connection.check_constraints()
+        self.assertFalse(Person.objects.filter(id=self.person.id).exists())
+        self.assertEqual(Connection.objects.count(), 0)
+        # The other person's records are untouched
+        for model in [PersonTag, EmailAddress, PhoneNumber]:
+            self.assertEqual([r.person for r in model.objects.all()], [self.person2])
+
+    def test_search_people(self):
+        def names(**kwargs):
+            return [p.first_name for p in PersonService.search_people(user=self.user, **kwargs)]
+        network = Network.objects.create(user=self.user, name="Club")
+        network.people.add(self.person2)
+
+        self.assertEqual(names(), ["Test", "Test2"])
+        self.assertEqual(names(query="PERSON2"), ["Test2"])
+        self.assertEqual(names(query="test2 per"), ["Test2"])
+        self.assertEqual(names(query="nobody"), [])
+        self.assertEqual(names(network_id=network.id), ["Test2"])
+
+    def test_get_recently_added_people(self):
+        people = PersonService.get_recently_added_people(user=self.user, limit=1)
+        self.assertEqual([p.id for p in people], [self.person2.id])

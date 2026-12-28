@@ -1,0 +1,6 @@
+{# Name search. Pass: id. Keeps the chosen network when used on the People page. #}
+<form class="people-search" action="{% url 'people' %}" method="get" role="search">
+    <i class="bi-search" aria-hidden="true"></i>
+    <input type="search" class="form-control" id="{{ id }}" name="q" value="{{ query|default:'' }}" placeholder="Find a person" aria-label="Find a person">
+    {% if selected_network %}<input type="hidden" name="network" value="{{ selected_network.id }}">{% endif %}
+</form>

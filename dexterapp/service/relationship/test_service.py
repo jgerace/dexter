@@ -4,6 +4,7 @@ from django.test import TestCase
 
 from . import service as RelationshipService
 from dexterapp.models import (
+    Connection,
     Person,
     Relationship
 )
@@ -75,6 +76,18 @@ class TestRelationshipService(TestCase):
             RelationshipService.update_relationship(user=self.user,
                                                     relationship_id=self.user.id,
                                                     name="name")
+
+    def test_delete_relationship_in_use(self):
+        used = Relationship.objects.create(user=self.user, name="used")
+        other = Relationship.objects.create(user=self.user, name="other")
+        Connection.objects.create(user=self.user, from_person=self.person, to_person=self.person,
+                                  from_relationship=other, to_relationship=used)
+
+        for relationship in [used, other]:
+            with self.assertRaises(DoesNotValidate):
+                RelationshipService.delete_relationship(user=self.user,
+                                                        relationship_id=relationship.id)
+        self.assertEqual(Relationship.objects.count(), 2)
 
     def test_delete_relationship(self):
         relationship = Relationship(user=self.user,

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Person - {{ person.first_name }}{% if person.last_name %} {{ person.last_name }}{% endif %} - Dexter{% endblock %}
+{% block title %}Person - {{ person.full_name }} - Dexter{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -16,7 +16,7 @@
             <div class="d-flex flex-lg-column align-items-center align-items-lg-start gap-3 mb-3">
                 <img src="{{ person.image.url }}" class="avatar avatar-xl" alt="">
                 <div class="text-break">
-                    <h1 class="mb-1">{{ person.first_name }}{% if person.last_name %} {{ person.last_name }}{% endif %}</h1>
+                    <h1 class="mb-1">{{ person.full_name }}</h1>
                     {% if person.pronouns or person.gender %}
                     <div class="text-secondary">{{ person.pronouns|default:"" }}{% if person.pronouns and person.gender %}, {% endif %}{{ person.gender|default:"" }}</div>
                     {% endif %}
@@ -66,7 +66,7 @@
                         {% include "persons/utils/connection_card.html" with person=person connection=connection show_delete_button=True %}
                     </div>
                     {% empty %}
-                    <p class="text-secondary mb-0">{{ person.first_name }} does not yet have any connections</p>
+                    <p class="text-secondary w-100 mb-0">{{ person.first_name }} does not yet have any connections</p>
                     {% endfor %}
                 </div>
             </section>
@@ -94,7 +94,7 @@
                         </div>
                     </div>
                     {% empty %}
-                    <p class="text-secondary mb-0">{{ person.first_name }} is not yet part of any networks</p>
+                    <p class="text-secondary w-100 mb-0">{{ person.first_name }} is not yet part of any networks</p>
                     {% endfor %}
                 </div>
             </section>
@@ -163,7 +163,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="updatePersonDetails">Edit {{ person.first_name }}{% if person.last_name %} {{ person.last_name }}{% endif %}</h1>
+        <h1 class="modal-title fs-5" id="updatePersonDetails">Edit {{ person.full_name }}</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form action="{% url 'person_profile' person.id %}" method="post" enctype="multipart/form-data">
@@ -192,7 +192,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="addEmailToPerson">Add email for {{ person.first_name }} {{ person.last_name }}</h1>
+        <h1 class="modal-title fs-5" id="addEmailToPerson">Add email for {{ person.full_name }}</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -233,7 +233,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="addPhoneToPerson">Add phone number for {{ person.first_name }} {{ person.last_name }}</h1>
+        <h1 class="modal-title fs-5" id="addPhoneToPerson">Add phone number for {{ person.full_name }}</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -264,7 +264,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="addAddressToPerson">Add address for {{ person.first_name }} {{ person.last_name }}</h1>
+        <h1 class="modal-title fs-5" id="addAddressToPerson">Add address for {{ person.full_name }}</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -302,7 +302,7 @@
 </div>
 
 {% for address in person.address_set.all %}
-{% include "persons/utils/update_address_modal.html" with person_id=person.id person_first_name=person.first_name person_last_name=person.last_name address_id=address.id address_label=address.label street1=address.street1 street2=address.street2 city=address.city state=address.state postal_code=address.postal_code country=address.country %}
+{% include "persons/utils/update_address_modal.html" with person_id=person.id person_name=person.full_name address_id=address.id address_label=address.label street1=address.street1 street2=address.street2 city=address.city state=address.state postal_code=address.postal_code country=address.country %}
 {% include "persons/utils/delete_address_confirmation_modal.html" with person=person address=address %}
 {% endfor %}
 
@@ -310,7 +310,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="addConnection">Add connection for {{ person.first_name }} {{ person.last_name }}</h1>
+        <h1 class="modal-title fs-5" id="addConnection">Add connection for {{ person.full_name }}</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -329,7 +329,7 @@
                 <option value="" selected disabled>Select a person</option>
                 {% for p in people %}
                 {% if person.id != p.id %}
-                <option value="{{ p.id }}">{{ p.first_name }} {{ p.last_name }}</option>
+                <option value="{{ p.id }}">{{ p.full_name }}</option>
                 {% endif %}
                 {% endfor %}
             </select>
@@ -356,7 +356,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="addToNetwork">Add {{ person.first_name }} {{ person.last_name }} to another network</h1>
+        <h1 class="modal-title fs-5" id="addToNetwork">Add {{ person.full_name }} to another network</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -388,7 +388,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="addTags">Tags for {{ person.first_name }} {{ person.last_name }}</h1>
+        <h1 class="modal-title fs-5" id="addTags">Tags for {{ person.full_name }}</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
