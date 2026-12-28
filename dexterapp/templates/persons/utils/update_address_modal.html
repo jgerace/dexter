@@ -2,7 +2,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="updateAddressForPerson_{{ address_id }}">Update address for {{ person_first_name }} {{ person_last_name }}</h1>
+        <h1 class="modal-title fs-5" id="updateAddressForPerson_{{ address_id }}">Update address for {{ person_name }}</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -30,8 +30,8 @@
             <input type="text" class="form-control" id="country_{{ address_id }}" name="country_{{ address_id }}" placeholder="Country" value="{{ country }}">
         </div>
         <div class="mb-3">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="submit" class="btn btn-primary">Add address</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Update address</button>
         </div>
         </form>
       </div>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{# Full-page layout for signed-out pages: Dexter on one side, a form on the other. Fill in the "form" block. #}
+{% load static %}
+
+{% block page %}
+<div class="row g-0 min-vh-100 align-content-start">
+    <div class="col-lg-6 auth-art">
+        <div class="auth-owl"><img src="{% static 'dexter_logo.png' %}" alt="Dexter, an owl in round glasses"></div>
+    </div>
+    <main class="col-lg-6 d-flex justify-content-center align-items-lg-center px-4 py-4 py-lg-5">
+        <div class="auth-form">
+            {% block form %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% endblock %}

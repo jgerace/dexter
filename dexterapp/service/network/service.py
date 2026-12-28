@@ -1,5 +1,7 @@
 from typing import List
 
+from django.db.models.functions import Lower
+
 from dexterapp.models import Network, Person, User
 from dexterapp.service.exceptions import (
     DoesNotValidate,
@@ -8,6 +10,9 @@ from dexterapp.service.exceptions import (
 
 
 def create_network(user: User, name: str) -> Network:
+    if not name:
+        raise DoesNotValidate("Network name must not be blank")
+
     network = user.network_set.create(name=name)
     if not network:
         # TODO: Logging
@@ -17,7 +22,7 @@ def create_network(user: User, name: str) -> Network:
 
 
 def get_networks_for_user(user: User) -> List[Network]:
-    return Network.objects.filter(user=user)
+    return Network.objects.filter(user=user).order_by(Lower("name")).prefetch_related("people")
 
 
 def get_network(user: User, network_id: str) -> Network:

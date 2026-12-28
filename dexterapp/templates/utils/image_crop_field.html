@@ -1,0 +1,21 @@
+{# File field with a crop tool. Pass: field, current_url, shape ("circle" or "wide"). #}
+{# The page also needs utils/image_crop_scripts.html in its endscripts block. #}
+<div class="crop-{{ shape }} mb-3" data-crop="{{ shape }}">
+    <label for="{{ field.id_for_label }}" class="form-label fw-semibold">Picture</label>
+    <div class="d-flex align-items-center gap-3">
+        <img src="{{ current_url }}" class="{% if shape == 'circle' %}avatar{% else %}network-thumb{% endif %}" alt="Current picture">
+        {{ field }}
+    </div>
+    <p class="text-danger mt-2 mb-0" role="alert" data-crop-error hidden>That file couldn't be opened as an image. Try a JPEG or PNG.</p>
+    <div class="mt-3" data-crop-editor hidden>
+        <div class="crop-stage mx-auto" data-crop-stage tabindex="0" role="group" aria-label="Position the picture. Drag it, or use the arrow keys."><img alt=""></div>
+        <div class="d-flex align-items-center gap-3 mt-3">
+            <div class="flex-grow-1">
+                <label for="{{ field.id_for_label }}_zoom" class="form-label mb-1">Zoom</label>
+                <input type="range" class="form-range" id="{{ field.id_for_label }}_zoom" min="100" max="400" value="100" data-crop-zoom>
+            </div>
+            <div class="crop-preview" data-crop-preview aria-hidden="true"></div>
+        </div>
+        <p class="form-text mb-0">Drag the picture to position it.</p>
+    </div>
+</div>

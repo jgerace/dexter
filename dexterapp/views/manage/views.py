@@ -96,7 +96,11 @@ def update_relationship(request, relationship_id):
 
 @login_required
 def delete_relationship(request, relationship_id):
-    RelationshipService.delete_relationship(user=request.user,
-                                            relationship_id=relationship_id)
+    try:
+        RelationshipService.delete_relationship(user=request.user,
+                                                relationship_id=relationship_id)
+    except DoesNotValidate as e:
+        return redirect(get_url_with_query_params("manage",
+                                                  {"error_message": f"Could not delete relationship: {e}"}))
 
     return redirect("manage")

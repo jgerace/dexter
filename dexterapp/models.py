@@ -74,6 +74,11 @@ class Person(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.DO_NOTHING)
     created_at = models.DateTimeField(default=timezone.now)
 
+    @property
+    def full_name(self):
+        """First and last name, or just the first if there is no last name."""
+        return f"{self.first_name} {self.last_name or ''}".strip()
+
 
 class EmailAddress(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

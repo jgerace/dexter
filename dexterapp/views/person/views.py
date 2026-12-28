@@ -3,9 +3,10 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 
 from dexterapp.models import Person
-from dexterapp.views.utils import get_url_with_query_params
+from dexterapp.views.utils import get_form_errors, get_url_with_query_params
 from dexterapp.views.base_view import BaseView
 from dexterapp.service.exceptions import (
+    AlreadyConnected,
     DoesNotValidate,
     GenericError
 )
@@ -22,9 +23,18 @@ from dexterapp.service.tag import service as TagService
 class PeopleView(BaseView):
     def get(self, request):
         error_message = request.GET.get("error_message")
-        people = PersonService.get_people_for_user(user=request.user)
+        query = request.GET.get("q", "").strip()
+        networks = NetworkService.get_networks_for_user(user=request.user)
+        # Ignore a network that isn't one of the user's own
+        selected_network = next((n for n in networks if str(n.id) == request.GET.get("network")), None)
+        people = PersonService.search_people(user=request.user,
+                                             query=query,
+                                             network_id=selected_network.id if selected_network else None)
         context = {
             "people": people,
+            "networks": networks,
+            "selected_network": selected_network,
+            "query": query,
             "error_message": error_message
         }
         return render(request, "persons/index.html", context)
@@ -39,11 +49,9 @@ def create_person(request):
         person = PersonService.create_person(user=request.user,
                                              first_name=first_name,
                                              last_name=last_name)
-    except GeneratorExit as e:
-        context = {
-            "error_message": f"Could not create person {first_name} {last_name}: {e}"
-        }
-        return render(request, "networks/index.html", context)
+    except (DoesNotValidate, GenericError) as e:
+        return redirect(get_url_with_query_params("people",
+                                                  {"error_message": f"Could not create person {first_name} {last_name}: {e}"}))
 
     return redirect("person_profile", person.id)
 
@@ -62,6 +70,7 @@ class UpdatePersonForm(forms.ModelForm):
         model = Person
         fields = ["image", "first_name", "last_name", "birthday", "pronouns", "gender", "notes"]
         widgets = {
+            "image": forms.FileInput,
             "birthday": forms.widgets.DateInput(attrs={"class": "form-control",
                                                        "placeholder": "Birthday",
                                                        "type": "date"})
@@ -78,8 +87,37 @@ class UpdatePersonForm(forms.ModelForm):
                                                          "placeholder": "Enter pronouns"})
         self.fields.get("gender").widget.attrs.update({"class": "form-control",
                                                        "placeholder": "Enter gender"})
-        self.fields.get("notes").widget.attrs.update({"class": "form-control-plaintext",
+        self.fields.get("notes").widget.attrs.update({"class": "form-control",
                                                       "placeholder": "Enter notes"})
+
+
+def get_connection_to_replace(request, person, people, relationships):
+    """
+    What the "Replace connection?" prompt needs, or None if there is nothing to confirm.
+    add_connection_to_person sends the user here with their choices in the URL.
+    """
+    def find(items, param):
+        return next((item for item in items if str(item.id) == request.GET.get(param)), None)
+
+    other_person = find(people, "replace_person")
+    from_relationship = find(relationships, "from_relationship")
+    to_relationship = find(relationships, "to_relationship")
+    if not (other_person and from_relationship and to_relationship):
+        return None
+
+    existing = ConnectionService.get_connections_between(request.user, person, other_person).first()
+    if not existing:
+        return None
+
+    # The existing connection may have been added from either person's page
+    added_here = existing.from_person_id == person.id
+    return {
+        "other_person": other_person,
+        "from_relationship": from_relationship,
+        "to_relationship": to_relationship,
+        "current_from_relationship": existing.from_relationship if added_here else existing.to_relationship,
+        "current_to_relationship": existing.to_relationship if added_here else existing.from_relationship,
+    }
 
 
 class PersonProfileView(BaseView):
@@ -104,6 +142,8 @@ class PersonProfileView(BaseView):
             "valid_phone_labels": ["Work", "Home"],
             "upload_image_form": UpdatePersonForm(instance=person),
             "connections": connections,
+            "connection_to_replace": get_connection_to_replace(request, person, people, relationships),
+            "connected_people": [connected_person for _, connected_person, _ in connections],
             "relationships": relationships,
             "people": people,
             "networks": networks,
@@ -121,6 +161,10 @@ class PersonProfileView(BaseView):
         if form.is_valid():
             form.save()
             return redirect("person_profile", person.id)
+
+        return redirect(get_url_with_query_params("person_profile",
+                                                  {"error_message": f"Could not save changes. {get_form_errors(form)}"},
+                                                  person.id))
 
 
 @login_required
@@ -197,6 +241,7 @@ def update_phone_number_for_person(request, person_id, phone_number_id):
     try:
         PhoneNumberService.update_phone_number_for_person(user=request.user,
                                                           person_id=person_id,
+                                                          phone_number_id=phone_number_id,
                                                           label=label,
                                                           number=number)
     except DoesNotValidate as e:
@@ -293,10 +338,18 @@ def add_connection_to_person(request, person_id):
                                                    from_person_id=person_id,
                                                    to_person_id=to_person_id,
                                                    from_relationship_id=from_relationship_id,
-                                                   to_relationship_id=to_relationship_id)
+                                                   to_relationship_id=to_relationship_id,
+                                                   overwrite=request.POST.get("overwrite") == "yes")
+    except AlreadyConnected:
+        # Ask before replacing it
+        return redirect(get_url_with_query_params("person_profile",
+                                                  {"replace_person": to_person_id,
+                                                   "from_relationship": from_relationship_id,
+                                                   "to_relationship": to_relationship_id},
+                                                  person_id))
     except DoesNotValidate as e:
         return redirect(get_url_with_query_params("person_profile",
-                                                  {"error_message": f"Could not add relationship from person {person_id} to {to_person_id}: {e}"},
+                                                  {"error_message": f"Could not add connection: {e}"},
                                                   person_id))
 
     return redirect("person_profile", person_id)

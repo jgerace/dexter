@@ -1,24 +1,15 @@
-{% extends "base.html" %}
+{% extends "registration/split.html" %}
 
-{% block content %}
-<div class="container">
-  {% if messages %}
-    <div class="alert alert-danger alert-dismissible" role="alert">
-        <div>{{ messages }}</div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-  {% endif %}
+{% block title %}Create an account - Dexter{% endblock %}
 
-  <div class="row mb-3 justify-content-center">
-        <div class="col-auto">
-          <form method="post">
-            {% csrf_token %}
-            <table class="table">
-              {{ form.as_table }}
-            </table>
-            <input type="submit" class="btn btn-primary" value="Create User">
-          </form>
-        </div>
-  </div>
-</div>
+{% block form %}
+<h1 class="mb-4">Create an account</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {% include "utils/form_fields.html" %}
+    <button type="submit" class="btn btn-primary btn-lg w-100 mt-2">Create account</button>
+</form>
+
+<p class="mt-4 mb-0">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
 {% endblock %}

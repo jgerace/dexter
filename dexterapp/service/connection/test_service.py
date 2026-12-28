@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 
 from . import service as ConnectionService
 from dexterapp.models import (
@@ -8,6 +9,7 @@ from dexterapp.models import (
     Relationship
 )
 from dexterapp.service.exceptions import (
+    AlreadyConnected,
     DoesNotValidate,
     GenericError
 )
@@ -93,7 +95,75 @@ class TestConnectionService(TestCase):
         self.assertEqual(connection.from_relationship, self.relationship2)
         self.assertEqual(connection.to_relationship, self.relationship1)
 
+    def add_connection(self, from_person, to_person, **kwargs):
+        return ConnectionService.add_connection_to_person(user=self.user,
+                                                          from_person_id=from_person.id,
+                                                          to_person_id=to_person.id,
+                                                          from_relationship_id=self.relationship1.id,
+                                                          to_relationship_id=self.relationship2.id,
+                                                          **kwargs)
+
+    def test_add_connection_already_connected(self):
+        Connection.objects.all().delete()
+        self.add_connection(self.person1, self.person2)
+
+        # Blocked from either person's page
+        for people in [(self.person1, self.person2), (self.person2, self.person1)]:
+            with self.assertRaises(AlreadyConnected):
+                self.add_connection(*people)
+        self.assertEqual(Connection.objects.count(), 1)
+
+        # Other people are unaffected, and deleting makes room for a new connection
+        person3 = Person.objects.create(user=self.user, first_name="Third")
+        self.add_connection(person3, self.person1)
+        Connection.objects.filter(to_person=self.person2).delete()
+        self.add_connection(self.person2, self.person1)
+        self.assertEqual(Connection.objects.count(), 2)
+
+    def test_add_connection_to_self(self):
+        with self.assertRaises(DoesNotValidate):
+            self.add_connection(self.person1, self.person1)
+
+    def test_add_connection_overwrite(self):
+        # From the other person's page, so the replacement points the other way
+        connection = self.add_connection(self.person2, self.person1, overwrite=True)
+
+        self.assertEqual(list(Connection.objects.all()), [connection])
+        self.assertEqual(connection.from_person, self.person2)
+
+    def test_overwrite_keeps_existing_if_invalid(self):
+        with self.assertRaises(DoesNotValidate):
+            ConnectionService.add_connection_to_person(user=self.user,
+                                                       from_person_id=self.person1.id,
+                                                       to_person_id=self.person2.id,
+                                                       from_relationship_id=self.user.id,
+                                                       to_relationship_id=self.relationship2.id,
+                                                       overwrite=True)
+        self.assertEqual(Connection.objects.count(), 2)
+
+    def test_prompt_before_overwriting(self):
+        self.connection_2_to_1.delete()
+        self.client.force_login(self.user)
+        url = reverse("add_connection_to_person", args=[self.person2.id])
+        # Currently person2 has relationship 2 and person1 has relationship 1. Swap them.
+        data = {"to_person_id": self.person1.id,
+                "from_relationship_id": self.relationship1.id,
+                "to_relationship_id": self.relationship2.id}
+
+        response = self.client.post(url, data, follow=True)
+        self.assertContains(response, "Replace connection?")
+        replace = response.context["connection_to_replace"]
+        self.assertEqual(replace["current_from_relationship"], self.relationship2)
+        self.assertEqual(replace["current_to_relationship"], self.relationship1)
+        self.assertEqual(list(Connection.objects.all()), [self.connection_1_to_2])
+
+        response = self.client.post(url, {**data, "overwrite": "yes"}, follow=True)
+        self.assertNotContains(response, "Replace connection?")
+        connection = Connection.objects.get()
+        self.assertEqual((connection.from_person, connection.from_relationship), (self.person2, self.relationship1))
+
     def test_add_connection_to_person(self):
+        Connection.objects.all().delete()
         connection = ConnectionService.add_connection_to_person(user=self.user,
                                                                 from_person_id=self.person1.id,
                                                                 to_person_id=self.person2.id,

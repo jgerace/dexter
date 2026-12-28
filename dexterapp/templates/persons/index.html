@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}My People - Dexter{% endblock %}
+{% block title %}People - Dexter{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -10,64 +10,78 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
     {% endif %}
-    <div class="row mb-3 align-items-center">
-        <div class="col-auto">
-            <h2>My People</h2>
-        </div>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <h1 class="mb-0">People</h1>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addPersonModal"><i class="bi-plus-lg me-2" aria-hidden="true"></i>Add person</button>
     </div>
-    <div class="row">
-        <div class="col">
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addPersonModal">
-          Add a new person
-        </button>
-    </div>
-    <div class="row">
-        <div class="col-auto">
-            <table class="table">
-                <tr>
-                    <th>Person Name</th>
-                    <th>Delete</th>
-                </tr>
-                {% for person in people %}
-                <tr>
-                    <td class="align-middle"><a href="{% url 'person_profile' person.id %}">{{ person.first_name}} {{ person.last_name }}</a></td>
-                    <td>
-                        <form action="{% url 'delete_person' %}" method="post">
-                            {% csrf_token %}
-                            <input type="text" id="person_id" name="person_id" value="{{ person.id }}" hidden="true">
-                            <button type="submit" class="btn bi-trash"></button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
-            </table>
-        </div>
-    </div>
+
+    <div class="d-lg-none mb-3">{% include "utils/people_search.html" with id="people_search_phone" %}</div>
+
+    {% if networks %}
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Filter by network">
+        <a class="btn {% if selected_network %}btn-outline-secondary{% else %}btn-dark{% endif %}" {% if not selected_network %}aria-current="true"{% endif %} href="{% url 'people' %}{% if query %}?q={{ query|urlencode }}{% endif %}">Everyone</a>
+        {% for network in networks %}
+        <a class="btn {% if network == selected_network %}btn-dark{% else %}btn-outline-secondary{% endif %}" {% if network == selected_network %}aria-current="true"{% endif %} href="{% url 'people' %}?network={{ network.id }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">{{ network.name }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+
+    {% if query %}
+    <p>Showing names matching &ldquo;{{ query }}&rdquo;. <a href="{% url 'people' %}{% if selected_network %}?network={{ selected_network.id }}{% endif %}">Clear search</a></p>
+    {% endif %}
+
+    {% if people %}
+    <table class="table align-middle people-table">
+        <thead>
+            <tr>
+                <th scope="col">Name</th>
+                <th scope="col" class="d-none d-md-table-cell">Networks</th>
+                <th scope="col" class="d-none d-md-table-cell">Tags</th>
+                <th scope="col" class="d-none d-md-table-cell">Birthday</th>
+                <th scope="col"><span class="visually-hidden">Options</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for person in people %}
+            <tr>
+                <th scope="row" class="fw-normal">
+                    <div class="d-flex align-items-center gap-3">
+                        <img src="{{ person.image.url }}" class="avatar avatar-md" alt="">
+                        <div class="text-break">
+                            <a class="link-body-emphasis fw-semibold text-decoration-none" href="{% url 'person_profile' person.id %}">{{ person.full_name }}</a>
+                            <div class="small text-secondary d-md-none">{% for network in person.network_set.all %}{{ network.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+                        </div>
+                    </div>
+                </th>
+                <td class="d-none d-md-table-cell">{% for network in person.network_set.all %}<a class="link-body-emphasis text-decoration-none" href="{% url 'network_profile' network.id %}">{{ network.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-secondary">None</span>{% endfor %}</td>
+                <td class="d-none d-md-table-cell">
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for person_tag in person.persontag_set.all %}
+                        <a class="tag" href="{% url 'search_by_tag' %}?tag_ids={{ person_tag.tag.id|urlencode }}">{{ person_tag.tag.name }}</a>
+                        {% empty %}
+                        <span class="text-secondary">No tags</span>
+                        {% endfor %}
+                    </div>
+                </td>
+                <td class="d-none d-md-table-cell text-nowrap">{% if person.birthday %}{{ person.birthday|date:"F j" }}{% else %}<span class="text-secondary">Not set</span>{% endif %}</td>
+                <td class="text-end">
+                    {% with person.id|stringformat:"s" as person_id %}
+                    {% include "utils/row_menu.html" with label=person.first_name delete_target="deletePersonModal_"|add:person_id %}
+                    {% endwith %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% elif query or selected_network %}
+    <p class="text-secondary">No one matches.</p>
+    {% else %}
+    <p class="text-secondary">You haven't added anyone yet. Who did you meet most recently?</p>
+    {% endif %}
 </div>
 
-<div class="modal fade" id="addPersonModal" tabindex="-1" aria-labelledby="addPerson" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="addPerson">Add a new person</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form action="{% url 'create_person' %}" method="post">
-            {% csrf_token %}
-            <div class="mb-3">
-                <input type="text" class="form-control" id="first_name" name="first_name" placeholder="Enter a first name" required>
-            </div>
-            <div class="mb-3">
-                <input type="text" class="form-control" id="last_name" name="last_name" placeholder="Enter a last name">
-            </div>
-            <div>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <input type="submit" class="btn btn-primary" value="Create Person">
-            </div>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
+{% include "persons/utils/add_person_modal.html" %}
+{% for person in people %}
+{% include "persons/utils/delete_person_confirmation_modal.html" with person=person %}
+{% endfor %}
 {% endblock %}

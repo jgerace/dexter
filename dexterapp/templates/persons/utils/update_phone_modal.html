@@ -2,7 +2,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="updatePhoneForPerson_{{ phone.id }}">Update phone number for {{ person.first_name }} {{ person.last_name }}</h1>
+        <h1 class="modal-title fs-5" id="updatePhoneForPerson_{{ phone.id }}">Update phone number for {{ person.full_name }}</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -20,7 +20,7 @@
             <input type="tel" class="form-control" id="update_phone_number_{{ phone.id }}" name="update_phone_number_{{ phone.id }}" placeholder="Enter a phone number" value="{{ phone.number }}" required>
         </div>
         <div class="mb-3">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
             <button type="submit" class="btn btn-primary">Update phone number</button>
         </div>
         </form>

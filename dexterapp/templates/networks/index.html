@@ -1,53 +1,62 @@
 {% extends "base.html" %}
 
-{% block title %}My Networks - Dexter{% endblock %}
+{% block title %}Networks - Dexter{% endblock %}
 
 {% block content %}
 <div class="container">
-    <div class="row mb-3 align-items-center">
-        <div class="col-auto">
-            <h2>My Networks</h2>
-        </div>
+    {% if error_message %}
+    <div class="alert alert-danger alert-dismissible" role="alert">
+        <div>{{ error_message }}</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
-    <div class="row">
+    {% endif %}
+    <h1 class="mb-4">Networks</h1>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        {% for network in networks %}
         <div class="col">
-        <form class="row row-cols-lg-auto align-items-center" action="{% url 'create_network' %}" method="post">
-            {% csrf_token %}
-            <div class="col-12">
-            <div class="input-group">
-                <input type="text" class="form-control" id="name" name="name" placeholder="Enter a network name" aria-label="Network Name" required>
-            </div>
-            </div>
-            <div class="col-12">
-                <input type="submit" class="btn btn-primary" value="Create Network">
-            </div>
-        </form>
+            <article class="card h-100 network-card">
+                <img src="{{ network.image.url }}" class="card-img-top network-cover" alt="">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <h2 class="mb-0 text-break"><a class="link-body-emphasis text-decoration-none" href="{% url 'network_profile' network.id %}">{{ network.name }}</a></h2>
+                        {% with network.id|stringformat:"s" as network_id %}
+                        {% include "utils/row_menu.html" with label=network.name delete_target="deleteNetworkModal_"|add:network_id %}
+                        {% endwith %}
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        {% if network.people.all %}
+                        <div class="avatar-stack">
+                            {% for person in network.people.all|slice:":5" %}
+                            <img src="{{ person.image.url }}" class="avatar avatar-sm" alt="">
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <span class="text-secondary">{{ network.people.all|length }} {{ network.people.all|length|pluralize:"person,people" }}</span>
+                    </div>
+                </div>
+            </article>
         </div>
-    </div>
-    <div class="row align-items-start">
-        <div class="col-auto">
-            <table class="table">
-                <tr>
-                    <th></th>
-                    <th>Name</th>
-                    <th>Delete</th>
-                </tr>
-                {% for network in user.network_set.all %}
-                <tr>
-                    <td class="align-middle"><a href="{% url 'network_profile' network.id %}"><img src="{{ network.image.url }}" width="32px"/></a></td>
-                    <td class="align-middle"><a href="{% url 'network_profile' network.id %}">{{ network.name}}</a></td>
-                    <td class="align-middle">
-                        <button type="button" class="btn bi-trash" data-bs-toggle="modal" data-bs-target="#deleteNetworkModal_{{ network.id }}"></button>
-                    </td>
-                </tr>
-                {% endfor %}
-            </table>
+        {% endfor %}
+        <div class="col">
+            <form class="card card-new h-100" action="{% url 'create_network' %}" method="post">
+                {% csrf_token %}
+                <div class="card-body d-flex flex-column justify-content-center align-items-start gap-3">
+                    <div>
+                        <h2>New network</h2>
+                        <p class="text-secondary mb-0">A school, a workplace, a club: anywhere you meet people.</p>
+                    </div>
+                    <div class="w-100">
+                        <label for="name" class="form-label fw-semibold">Name</label>
+                        <input type="text" class="form-control" id="name" name="name" maxlength="100" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create network</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
-{% for network in user.network_set.all %}
+{% for network in networks %}
 {% include "networks/utils/delete_network_confirmation_modal.html" with network=network %}
 {% endfor %}
-
 {% endblock %}

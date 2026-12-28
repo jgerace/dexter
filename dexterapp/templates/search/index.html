@@ -1,45 +1,22 @@
 {% extends "base.html" %}
 
-{% block title %}Search - Dexter{% endblock %}
+{% block title %}Tagged people - Dexter{% endblock %}
 
 {% block content %}
 <div class="container">
-    <div class="row">
-        <div class="col">
-            <h2>Search by tags</h2>
-        </div>
+    <h1 class="mb-3">Tagged people</h1>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        {% for tag in tags %}<span class="tag">{{ tag.name }}</span>{% endfor %}
     </div>
-    <div class="row mb-3">
-        <div class="col">
-            {% for tag in tags %}
-            <span class="badge rounded-pill text-bg-secondary">{{ tag.name }}</span>
-            {% endfor %}
-        </div>
-    </div>
-     <div class="row mb-3 align-items-start">
-        <div class="col">
-            <h3>Results</h3>
-        </div>
-    </div>
-    <div class="row mb-3 align-items-start">
-        <div class="col">
-        {% if not person_tags|length %}
-            <div class="row mb-3 align-items-start">
-                <p>No people found with this tag</p>
-            </div>
-        {% else %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
         {% for pt in person_tags %}
-            <div class="row mb-3 align-items-center">
-                <div class="col-auto">
-                    <a href="{% url 'person_profile' pt.person.id %}"><img src="{{ pt.person.image.url }}" width="32px"/></a>
-                </div>
-                <div class="col">
-                    <a href="{% url 'person_profile' pt.person.id %}">{{ pt.person.first_name }} {{ pt.person.last_name }}</a>
-                </div>
-            </div>
-        {% endfor %}
-        {% endif %}
+        <div class="col d-flex align-items-center gap-3">
+            <img src="{{ pt.person.image.url }}" class="avatar" alt="">
+            <a class="link-body-emphasis fw-semibold text-decoration-none text-break" href="{% url 'person_profile' pt.person.id %}">{{ pt.person.full_name }}</a>
         </div>
+        {% empty %}
+        <p class="text-secondary w-100 mb-0">No one has this tag yet. You can add it from a person's page.</p>
+        {% endfor %}
     </div>
 </div>
 {% endblock %}
