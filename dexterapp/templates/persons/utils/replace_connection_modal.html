@@ -1,0 +1,45 @@
+<div class="modal fade" id="replaceConnectionModal" tabindex="-1" aria-labelledby="replaceConnection" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="replaceConnection">Replace connection?</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{% url 'add_connection_to_person' person.id %}" method="post">
+        <div class="modal-body">
+          {% csrf_token %}
+          <input type="hidden" name="to_person_id" value="{{ replace.other_person.id }}">
+          <input type="hidden" name="from_relationship_id" value="{{ replace.from_relationship.id }}">
+          <input type="hidden" name="to_relationship_id" value="{{ replace.to_relationship.id }}">
+          <input type="hidden" name="overwrite" value="yes">
+          <p>{{ person.full_name }} and {{ replace.other_person.full_name }} are already connected.</p>
+          <table class="table mb-0">
+            <thead>
+              <tr>
+                <th scope="col"><span class="visually-hidden">Person</span></th>
+                <th scope="col">Now</th>
+                <th scope="col">New</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">{{ person.full_name }}</th>
+                <td>{{ replace.current_from_relationship.name|capfirst }}</td>
+                <td>{{ replace.from_relationship.name|capfirst }}</td>
+              </tr>
+              <tr>
+                <th scope="row">{{ replace.other_person.full_name }}</th>
+                <td>{{ replace.current_to_relationship.name|capfirst }}</td>
+                <td>{{ replace.to_relationship.name|capfirst }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep current</button>
+          <button type="submit" class="btn btn-primary">Replace</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

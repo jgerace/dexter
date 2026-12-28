@@ -1,7 +1,11 @@
 from typing import List
 
+from django.db import transaction
+from django.db.models import Q
+
 from dexterapp.models import Connection, Person, Relationship, User
 from dexterapp.service.exceptions import (
+    AlreadyConnected,
     DoesNotValidate,
     GenericError
 )
@@ -33,11 +37,25 @@ def get_connections_to_person(user: User,
     return connections
 
 
+def get_connections_between(user: User,
+                            person: Person,
+                            other_person: Person) -> List[Connection]:
+    """Connections between two people, whichever of their pages they were added from."""
+    return Connection.objects.filter(Q(from_person=person, to_person=other_person) |
+                                     Q(from_person=other_person, to_person=person),
+                                     user=user)
+
+
 def add_connection_to_person(user: User,
                              from_person_id: str,
                              to_person_id: str,
                              from_relationship_id: str,
-                             to_relationship_id: str) -> Connection:
+                             to_relationship_id: str,
+                             overwrite: bool = False) -> Connection:
+    """
+    Two people have at most one connection. If they already have one, this raises
+    AlreadyConnected unless overwrite is set, in which case the new one replaces it.
+    """
     try:
         from_person = Person.objects.get(id=from_person_id,
                                          user=user)
@@ -50,22 +68,26 @@ def add_connection_to_person(user: User,
     except Person.DoesNotExist:
         raise DoesNotValidate(f"Person {to_person_id} does not exist")
 
-    # Not gonna stop the user if they're adding another connection between the same people
+    if from_person == to_person:
+        raise DoesNotValidate("A person can't be connected to themselves")
 
     try:
-        from_relationship = Relationship.objects.get(id=from_relationship_id)
-        to_relationship = Relationship.objects.get(id=to_relationship_id)
+        from_relationship = Relationship.objects.get(id=from_relationship_id, user=user)
+        to_relationship = Relationship.objects.get(id=to_relationship_id, user=user)
     except Relationship.DoesNotExist as e:
         raise DoesNotValidate(f"Relationship does not exist {e}")
 
-    connection = Connection(user=user,
-                            from_person=from_person,
-                            to_person=to_person,
-                            from_relationship=from_relationship,
-                            to_relationship=to_relationship)
-    connection.save()
+    existing = get_connections_between(user, from_person, to_person)
+    if existing and not overwrite:
+        raise AlreadyConnected(f"{from_person.full_name} and {to_person.full_name} are already connected")
 
-    return connection
+    with transaction.atomic():
+        existing.delete()
+        return Connection.objects.create(user=user,
+                                         from_person=from_person,
+                                         to_person=to_person,
+                                         from_relationship=from_relationship,
+                                         to_relationship=to_relationship)
 
 
 def delete_connection(user: User,

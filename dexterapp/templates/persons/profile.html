@@ -329,7 +329,7 @@
                 <option value="" selected disabled>Select a person</option>
                 {% for p in people %}
                 {% if person.id != p.id %}
-                <option value="{{ p.id }}">{{ p.full_name }}</option>
+                <option value="{{ p.id }}">{{ p.full_name }}{% if p in connected_people %} (already connected){% endif %}</option>
                 {% endif %}
                 {% endfor %}
             </select>
@@ -351,6 +351,10 @@
     </div>
   </div>
 </div>
+
+{% if connection_to_replace %}
+{% include "persons/utils/replace_connection_modal.html" with replace=connection_to_replace %}
+{% endif %}
 
 <div class="modal fade" id="addToNetworkModal" tabindex="-1" aria-labelledby="addToNetwork" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
@@ -418,4 +422,7 @@
 
 {% block endscripts %}
 {% include "utils/image_crop_scripts.html" %}
+{% if connection_to_replace %}
+<script>bootstrap.Modal.getOrCreateInstance("#replaceConnectionModal").show();</script>
+{% endif %}
 {% endblock %}
