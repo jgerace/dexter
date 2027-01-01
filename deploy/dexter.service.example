@@ -1,0 +1,13 @@
+[Unit]
+Description=Dexter
+After=network.target
+
+[Service]
+User=youruser
+WorkingDirectory=/path/to/dexter
+EnvironmentFile=/path/to/dexter/.env
+ExecStart=/path/to/dexter/env/bin/python manage.py runserver --noreload 0.0.0.0:8000
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

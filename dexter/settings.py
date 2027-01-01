@@ -26,7 +26,13 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'default-unsafe-secret-key')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0']
+# Extra hosts can be added with a comma-separated DJANGO_ALLOWED_HOSTS
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'] + [
+    host.strip() for host in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',') if host.strip()
+]
+
+# How long a login lasts, in seconds (default: two weeks)
+SESSION_COOKIE_AGE = int(os.getenv('DJANGO_SESSION_COOKIE_AGE', 60 * 60 * 24 * 14))
 
 
 # Application definition
