@@ -1,3 +1,4 @@
+# Copy to /etc/systemd/system/dexter.service and edit the user and paths.
 [Unit]
 Description=Dexter
 After=network.target
@@ -6,7 +7,9 @@ After=network.target
 User=youruser
 WorkingDirectory=/path/to/dexter
 EnvironmentFile=/path/to/dexter/.env
-ExecStart=/path/to/dexter/env/bin/python manage.py runserver --noreload 0.0.0.0:8000
+# Creates /run/dexter for the socket nginx connects to
+RuntimeDirectory=dexter
+ExecStart=/path/to/dexter/env/bin/gunicorn --workers 2 --bind unix:/run/dexter/gunicorn.sock dexter.wsgi:application
 Restart=on-failure
 
 [Install]

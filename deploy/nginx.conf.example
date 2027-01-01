@@ -1,0 +1,21 @@
+# Copy to /etc/nginx/sites-available/dexter, edit, and symlink into sites-enabled.
+# If another site already uses this port and name, change listen or server_name.
+server {
+    listen 80;
+    server_name raspberrypi.local;
+
+    # Allow photo uploads (nginx defaults to 1 MB)
+    client_max_body_size 20M;
+
+    location = / { return 302 /dexter/; }
+
+    location /static/ { alias /path/to/dexter/staticfiles/; }
+    location /media/  { alias /path/to/dexter/media/; }
+
+    location / {
+        proxy_pass http://unix:/run/dexter/gunicorn.sock;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
