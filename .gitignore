@@ -60,7 +60,8 @@ eggs/
 lib/ 
 lib64/ 
 parts/ 
-sdist/ 
+sdist/
+staticfiles/
 var/ 
 wheels/ 
 *.whl
