@@ -34,6 +34,10 @@ ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'] + [
 # How long a login lasts, in seconds (default: two weeks)
 SESSION_COOKIE_AGE = int(os.getenv('DJANGO_SESSION_COOKIE_AGE', 60 * 60 * 24 * 14))
 
+# Avoid clashing with other Django apps on the same hostname
+SESSION_COOKIE_NAME = 'dexter_sessionid'
+CSRF_COOKIE_NAME = 'dexter_csrftoken'
+
 
 # Application definition
 
@@ -128,11 +132,11 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/dexter/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'dexterapp/static')]
 
-MEDIA_URL = '/media/'
+MEDIA_URL = '/dexter/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # Default primary key field type
